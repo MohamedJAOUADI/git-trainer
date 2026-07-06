@@ -615,6 +615,19 @@ mark {
   line-height: 1.55;
 }
 
+.concept-card ul {
+  margin: 12px 0;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.concept-card .concept-warning {
+  border-left: 4px solid var(--amber);
+  padding-left: 10px;
+  color: #6e480f;
+}
+
 .empty-state {
   border: 1px dashed var(--line);
   background: #fbfcf9;

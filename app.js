@@ -412,6 +412,7 @@ function validateCurrentAnswer() {
 // Compare la reponse en acceptant les espaces en trop et certaines variantes valides.
 function evaluateAnswer(question, rawAnswer) {
   const answer = normalizeCommand(rawAnswer);
+  const comparableAnswer = normalizeForComparison(answer);
 
   if (!answer) {
     return {
@@ -421,7 +422,7 @@ function evaluateAnswer(question, rawAnswer) {
   }
 
   const expectedMatch = question.expectedAnswers.some((expected) => {
-    return normalizeCommand(expected).toLowerCase() === answer.toLowerCase();
+    return normalizeForComparison(expected) === comparableAnswer;
   });
 
   if (expectedMatch) {
@@ -429,7 +430,7 @@ function evaluateAnswer(question, rawAnswer) {
   }
 
   const alternative = (question.acceptedAlternatives || []).find((item) => {
-    return normalizeCommand(item.answer).toLowerCase() === answer.toLowerCase();
+    return normalizeForComparison(item.answer) === comparableAnswer;
   });
 
   if (alternative) {
@@ -437,7 +438,7 @@ function evaluateAnswer(question, rawAnswer) {
   }
 
   const patternMatch = (question.acceptedPatterns || []).find((item) => {
-    return new RegExp(item.pattern, "i").test(answer);
+    return new RegExp(item.pattern, "i").test(comparableAnswer);
   });
 
   if (patternMatch) {
@@ -445,7 +446,7 @@ function evaluateAnswer(question, rawAnswer) {
   }
 
   const misconception = (question.misconceptions || []).find((item) => {
-    return new RegExp(item.pattern, "i").test(answer);
+    return new RegExp(item.pattern, "i").test(comparableAnswer);
   });
 
   if (misconception) {
@@ -624,11 +625,39 @@ function moveOrderItem(index, direction) {
 function checkOrderExercise() {
   const scenario = getSelectedScenario();
   const isCorrect = scenario.steps.every((step, index) => step === state.currentOrder[index]);
+  const advice = getOrderAdvice(scenario);
 
   elements.orderingFeedback.className = isCorrect ? "feedback-box success" : "feedback-box warning";
   elements.orderingFeedback.innerHTML = isCorrect
     ? "<strong>Ordre correct.</strong><p>Tu as retrouve la logique du workflow Git.</p>"
-    : `<strong>Ordre a revoir.</strong><p>Ordre attendu : ${scenario.steps.map((step) => `<code>${escapeHtml(step)}</code>`).join(" puis ")}.</p>`;
+    : `<strong>Ordre a revoir.</strong><p>${escapeHtml(advice)}</p><p>Ordre attendu : ${scenario.steps.map((step) => `<code>${escapeHtml(step)}</code>`).join(" puis ")}.</p>`;
+}
+
+function getOrderAdvice(scenario) {
+  if (scenario.id !== "master-to-main") {
+    return "Observe les dependances entre les commandes : on verifie, on prepare, puis on integre.";
+  }
+
+  const position = (step) => state.currentOrder.indexOf(step);
+  const renameIndex = position("git branch -M main");
+  const pushMainIndex = position("git push -u origin main");
+  const settingsIndex = position("Aller dans GitHub -> Settings -> Branches -> Default branch");
+  const chooseMainIndex = position("Choisir main comme branche par defaut");
+  const deleteMasterIndex = position("git push origin --delete master");
+
+  if (deleteMasterIndex < settingsIndex || deleteMasterIndex < chooseMainIndex) {
+    return "Attention : GitHub refuse de supprimer la branche par defaut. Il faut d'abord definir main comme branche par defaut.";
+  }
+
+  if (pushMainIndex > settingsIndex || pushMainIndex > chooseMainIndex) {
+    return "GitHub ne peut pas definir main comme branche par defaut si la branche main n'existe pas encore sur GitHub.";
+  }
+
+  if (renameIndex > pushMainIndex) {
+    return "Avant d'envoyer main, il faut d'abord renommer la branche locale si elle s'appelle encore master.";
+  }
+
+  return "L'ordre logique est : renommer localement, envoyer main sur GitHub, changer la branche par defaut, puis supprimer master.";
 }
 
 function getSelectedScenario() {
@@ -648,6 +677,8 @@ function renderConceptCards() {
       <p><b>Analogie :</b> ${escapeHtml(concept.analogy)}</p>
       <p><b>Commande :</b> <code>${escapeHtml(concept.command)}</code></p>
       <p><b>Exemple :</b> ${escapeHtml(concept.example)}</p>
+      ${concept.details ? `<ul>${concept.details.map((detail) => `<li>${escapeHtml(detail)}</li>`).join("")}</ul>` : ""}
+      ${concept.warning ? `<p class="concept-warning"><b>Attention :</b> ${escapeHtml(concept.warning)}</p>` : ""}
     `;
     elements.conceptGrid.appendChild(card);
   });
@@ -729,10 +760,17 @@ function renderHomeStats() {
 
 function normalizeCommand(command) {
   return command
-    .replace(/[“”]/g, '"')
-    .replace(/[‘’]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function normalizeForComparison(value) {
+  return normalizeCommand(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
 function shuffleArray(items) {

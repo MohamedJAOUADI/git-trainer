@@ -680,6 +680,62 @@ window.GIT_TRAINER_DATA = {
       context: "Pratique quand tu navigues avec Git Bash et veux revenir dans l'editeur.",
       concept: "VS Code / Git Bash",
       mistakeTip: "Si code n'est pas reconnu, la commande Shell Command de VS Code doit etre installee dans le PATH."
+    },
+    {
+      id: 46,
+      level: 4,
+      category: "Branches",
+      task: "Tu es sur une branche appelee master et tu veux la renommer en main. Quelle commande utilises-tu ?",
+      expectedAnswers: ["git branch -M main"],
+      hint: "Cette commande permet de renommer la branche actuelle.",
+      explanation: "git branch -M main renomme la branche locale actuelle en main. L'option -M force le renommage meme si une branche du meme nom existe deja.",
+      context: "A utiliser quand ta branche principale locale s'appelle encore master et que tu veux travailler avec main.",
+      concept: "Passer de master a main",
+      mistakeTip: "Cette action est locale : elle ne change pas encore la branche par defaut sur GitHub."
+    },
+    {
+      id: 47,
+      level: 4,
+      category: "Push / Pull / Fetch",
+      task: "Tu as renomme ta branche locale en main et tu veux l'envoyer vers GitHub pour la premiere fois. Quelle commande utilises-tu ?",
+      expectedAnswers: ["git push -u origin main"],
+      acceptedAlternatives: [
+        { answer: "git push origin main", note: "La branche est bien envoyee, mais -u est recommande la premiere fois pour creer le lien de suivi avec origin/main." }
+      ],
+      hint: "Il faut pousser la branche main vers le depot distant origin.",
+      explanation: "git push -u origin main envoie la branche main sur GitHub et cree un lien de suivi entre la branche locale et la branche distante.",
+      context: "A faire apres avoir renomme la branche locale en main.",
+      concept: "Passer de master a main",
+      mistakeTip: "GitHub ne peut pas utiliser main comme branche par defaut si main n'existe pas encore sur GitHub."
+    },
+    {
+      id: 48,
+      level: 4,
+      category: "Remote",
+      task: "Tu veux supprimer la branche master sur GitHub apres avoir defini main comme branche par defaut. Quelle commande utilises-tu ?",
+      expectedAnswers: ["git push origin --delete master"],
+      hint: "Cette commande supprime une branche sur le depot distant.",
+      explanation: "git push origin --delete master demande a GitHub de supprimer la branche distante master. Cette commande fonctionne seulement si master n'est plus la branche par defaut.",
+      context: "A faire seulement apres avoir envoye main sur GitHub puis choisi main comme branche par defaut dans GitHub.",
+      concept: "Passer de master a main",
+      mistakeTip: "Si master est encore la branche par defaut, GitHub refusera sa suppression."
+    },
+    {
+      id: 49,
+      level: 4,
+      category: "Remote",
+      task: "Tu tapes git push origin --delete master et GitHub repond : refusing to delete the current branch. Quelle est la cause ?",
+      expectedAnswers: ["master est encore la branche par defaut sur GitHub"],
+      acceptedPatterns: [
+        { pattern: "^master est (encore )?la branche par defaut( sur github)?$", note: "Oui : GitHub protege la branche par defaut." },
+        { pattern: "^il faut changer la branche par defaut( sur github)?$", note: "Exact : il faut d'abord choisir main comme branche par defaut dans GitHub." },
+        { pattern: "^main n'?est pas encore (la )?branche par defaut( sur github)?$", note: "Oui : main doit devenir la branche par defaut avant de supprimer master." }
+      ],
+      hint: "GitHub refuse de supprimer la branche principale actuelle.",
+      explanation: "GitHub protege la branche par defaut. Avant de supprimer master, il faut aller dans les parametres du depot GitHub et definir main comme branche par defaut.",
+      context: "Cette correction se fait dans GitHub : Repository -> Settings -> Branches -> Default branch.",
+      concept: "Passer de master a main",
+      mistakeTip: "Git agit en local, mais la branche par defaut se regle dans l'interface GitHub."
     }
   ],
 
@@ -741,10 +797,37 @@ window.GIT_TRAINER_DATA = {
         "git add nom-du-fichier",
         'git commit -m "Message clair"'
       ]
+    },
+    {
+      id: "master-to-main",
+      title: "Remplacer master par main",
+      description: "Tu veux remplacer master par main sur GitHub.",
+      steps: [
+        "git branch",
+        "git branch -M main",
+        "git push -u origin main",
+        "Aller dans GitHub -> Settings -> Branches -> Default branch",
+        "Choisir main comme branche par defaut",
+        "git push origin --delete master"
+      ]
     }
   ],
 
   concepts: [
+    {
+      name: "Passer de master a main",
+      definition: "master et main sont simplement des noms de branches. main est souvent utilise comme branche principale moderne.",
+      analogy: "Comme renommer le dossier principal d'un projet puis indiquer a GitHub que ce nouveau nom est le dossier officiel.",
+      command: "git branch -M main",
+      example: "Tu renommes master en main, tu envoies main sur GitHub, tu choisis main comme branche par defaut, puis tu supprimes master.",
+      details: [
+        "git branch -M main renomme la branche locale actuelle en main.",
+        "git push -u origin main envoie main vers GitHub pour la premiere fois.",
+        "GitHub -> Settings -> Branches -> Default branch -> main rend main principale cote GitHub.",
+        "git push origin --delete master supprime master sur GitHub seulement si master n'est plus la branche par defaut."
+      ],
+      warning: "Si GitHub refuse de supprimer master, cela signifie souvent que master est encore la branche par defaut."
+    },
     {
       name: "Git local vs GitHub distant",
       definition: "Git garde l'historique sur ta machine ; GitHub heberge une copie distante partageable.",

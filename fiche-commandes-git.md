@@ -156,6 +156,49 @@ Renomme la branche courante en `main`.
 - Quand l'utiliser : souvent avant le premier push vers GitHub.
 - A retenir : cela ne cree pas de depot distant.
 
+### Passer de `master` a `main`
+
+`master` et `main` sont simplement des noms de branches. Aujourd'hui, `main` est souvent utilise comme branche principale moderne.
+
+Etapes correctes :
+
+1. Verifier la branche actuelle :
+
+`git branch`
+
+2. Renommer la branche locale actuelle en `main` :
+
+`git branch -M main`
+
+3. Envoyer `main` vers GitHub :
+
+`git push -u origin main`
+
+4. Aller dans GitHub :
+
+Repository -> Settings -> Branches -> Default branch
+
+5. Choisir `main` comme branche par defaut.
+
+6. Supprimer l'ancienne branche distante `master` :
+
+`git push origin --delete master`
+
+Resume a retenir :
+
+- `git branch -M main` = renommer la branche locale actuelle en main.
+- `git push -u origin main` = envoyer main vers GitHub pour la premiere fois.
+- GitHub -> Settings -> Branches -> Default branch -> main = rendre main branche principale cote GitHub.
+- `git push origin --delete master` = supprimer master sur GitHub.
+
+Phrase importante :
+
+Git agit en local. GitHub gere le depot distant. Certaines actions, comme changer la branche par defaut, se font dans l'interface GitHub.
+
+Erreur frequente :
+
+Si GitHub affiche `! [remote rejected] master (refusing to delete the current branch: refs/heads/master)`, cela signifie que `master` est encore la branche par defaut sur GitHub. GitHub refuse de supprimer la branche principale actuelle. La solution est de definir `main` comme branche par defaut avant de supprimer `master`.
+
 ## Merge
 
 ### `git merge nom-branche`
