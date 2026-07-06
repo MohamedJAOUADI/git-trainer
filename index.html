@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Git Trainer - Apprendre Git par la pratique</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#home" data-section-target="home" aria-label="Retour a l'accueil">
+      <span class="brand-mark">GT</span>
+      <span>
+        <strong>Git Trainer</strong>
+        <small>Apprendre Git par la pratique</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      <button class="nav-button active" data-section-target="home">Accueil</button>
+      <button class="nav-button" data-section-target="reference">Fiche</button>
+      <button class="nav-button" data-section-target="trainer">Entrainement</button>
+      <button class="nav-button" data-section-target="sorting">Classement</button>
+      <button class="nav-button" data-section-target="ordering">Ordre</button>
+      <button class="nav-button" data-section-target="concepts">Concepts</button>
+      <button class="nav-button" data-section-target="mistakes">Erreurs</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="app-section active-section">
+      <div class="home-layout">
+        <div class="intro-panel">
+          <p class="eyebrow">Mini-projet portfolio</p>
+          <h1>Git Trainer</h1>
+          <p class="lead">Apprends Git en pratiquant les commandes, en corrigeant tes erreurs et en reliant chaque commande a un vrai contexte.</p>
+
+          <div class="home-actions" aria-label="Actions rapides">
+            <button class="primary-button" data-section-target="reference">Consulter la fiche</button>
+            <button class="primary-button" data-start-training>Commencer l'entrainement</button>
+            <button class="secondary-button" data-start-challenge>Mode defi</button>
+            <button class="secondary-button" data-section-target="mistakes">Reviser mes erreurs</button>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" aria-label="Progression">
+          <div class="stat-card">
+            <span class="stat-value" id="homeQuestionCount">0</span>
+            <span class="stat-label">questions</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">4</span>
+            <span class="stat-label">niveaux</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="homeMistakeCount">0</span>
+            <span class="stat-label">erreurs a revoir</span>
+          </div>
+          <div class="next-step">
+            <h2>Parcours conseille</h2>
+            <ol>
+              <li>Lis la fiche de reference.</li>
+              <li>Commence au niveau 1.</li>
+              <li>Refais les questions ratees.</li>
+              <li>Passe en mode defi quand tu te sens pret.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reference" class="app-section">
+      <div class="section-heading">
+        <p class="eyebrow">Cours</p>
+        <h2>Fiche de reference</h2>
+      </div>
+
+      <div class="reference-tools">
+        <label class="field">
+          <span>Recherche</span>
+          <input type="search" id="referenceSearch" placeholder="Ex. commit, remote, conflit">
+        </label>
+
+        <label class="field">
+          <span>Theme</span>
+          <select id="themeFilter">
+            <option value="Tous">Tous les themes</option>
+          </select>
+        </label>
+      </div>
+
+      <article id="markdownContent" class="markdown-content" aria-live="polite">
+        Chargement de la fiche...
+      </article>
+    </section>
+
+    <section id="trainer" class="app-section">
+      <div class="section-heading">
+        <p class="eyebrow">Jeu principal</p>
+        <h2>Quelle commande utiliser ?</h2>
+      </div>
+
+      <div class="level-strip" id="levelButtons" aria-label="Choix du niveau"></div>
+
+      <div class="trainer-shell">
+        <div class="trainer-topline">
+          <div>
+            <p class="mode-label" id="trainingModeLabel">Niveau 1 - Commandes de base</p>
+            <h3 id="questionTitle">Question</h3>
+          </div>
+          <div class="score-pill" id="scoreLabel">Score : 0 / 0</div>
+        </div>
+
+        <div class="progress-track" aria-label="Progression">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <p class="question-meta" id="questionMeta"></p>
+        <p class="question-task" id="questionTask"></p>
+
+        <label class="command-entry">
+          <span>Ta commande Git</span>
+          <input id="answerInput" type="text" autocomplete="off" spellcheck="false" placeholder='Ex. git status'>
+        </label>
+
+        <div class="trainer-actions">
+          <button class="secondary-button" id="hintButton">Indice</button>
+          <button class="primary-button" id="validateButton">Valider</button>
+          <button class="secondary-button" id="nextButton">Question suivante</button>
+        </div>
+
+        <div id="hintBox" class="hint-box hidden"></div>
+        <div id="feedbackBox" class="feedback-box hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="sorting" class="app-section">
+      <div class="section-heading">
+        <p class="eyebrow">Exercice</p>
+        <h2>Classement des commandes</h2>
+      </div>
+
+      <div class="exercise-shell">
+        <p class="exercise-intro">Associe chaque commande a la categorie qui explique le mieux son role.</p>
+        <div id="sortingList" class="sorting-list"></div>
+        <div class="trainer-actions">
+          <button class="primary-button" id="checkSortingButton">Verifier le classement</button>
+          <button class="secondary-button" id="resetSortingButton">Recommencer</button>
+        </div>
+        <div id="sortingFeedback" class="feedback-box hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="ordering" class="app-section">
+      <div class="section-heading">
+        <p class="eyebrow">Mini-jeu</p>
+        <h2>Remets les etapes dans l'ordre</h2>
+      </div>
+
+      <div class="exercise-shell">
+        <div class="scenario-header">
+          <label class="field compact-field">
+            <span>Scenario</span>
+            <select id="scenarioSelect"></select>
+          </label>
+          <button class="secondary-button" id="shuffleScenarioButton">Melanger</button>
+        </div>
+
+        <p class="exercise-intro" id="scenarioDescription"></p>
+        <ol id="orderingList" class="ordering-list"></ol>
+
+        <div class="trainer-actions">
+          <button class="primary-button" id="checkOrderButton">Verifier l'ordre</button>
+        </div>
+        <div id="orderingFeedback" class="feedback-box hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="concepts" class="app-section">
+      <div class="section-heading">
+        <p class="eyebrow">Comprendre</p>
+        <h2>Cartes de concepts</h2>
+      </div>
+      <div id="conceptGrid" class="concept-grid"></div>
+    </section>
+
+    <section id="mistakes" class="app-section">
+      <div class="section-heading">
+        <p class="eyebrow">Revision ciblee</p>
+        <h2>Reviser mes erreurs</h2>
+      </div>
+
+      <div class="exercise-shell">
+        <div class="mistake-actions">
+          <button class="primary-button" id="reviewMistakesButton">Refaire uniquement mes erreurs</button>
+          <button class="danger-button" id="clearMistakesButton">Effacer mes erreurs</button>
+        </div>
+        <div id="mistakesList" class="mistakes-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="commands-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

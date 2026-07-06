@@ -1,0 +1,23 @@
+# Dossiers generes par les outils locaux
+.agents/
+.codex/
+
+# Systeme
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# VS Code local
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+*.temp
+
+# Dependances Node si le projet evolue plus tard
+node_modules/
+dist/
+build/
